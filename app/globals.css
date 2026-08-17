@@ -1,0 +1,130 @@
+@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* بيفعّل dark: كـ class بدل ما يعتمد على إعدادات نظام التشغيل بس،
+   عشان زرار التبديل (ليل/نهار) يقدر يتحكم فيه يدويًا */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    @apply text-gray-900 bg-gray-50; /* تأكد إن اللون gray-900 عشان يكون واضح جداً */
+  }
+
+  /* تقوية الخطوط داخل الـ inputs — دلوقتي واعية بالثيم: غامق في النهاري، أبيض في الليلي */
+  input, textarea {
+    @apply text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500;
+  }
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #5e5c5c;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+@layer components {
+  .leaf-card {
+    width: 130px;
+    height: 71px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    transition: transform 0.3s ease, filter 0.3s ease;
+    cursor: default;
+    flex-shrink: 0;
+  }
+
+  /* طبقة رسمة الورقة نفسها — منفصلة عن النص عشان نقدر نعكسها (flip) لوحدها */
+  .leaf-card__art {
+    position: absolute;
+    inset: 0;
+    background-image: url('/images/leaf.png');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    filter: drop-shadow(0 8px 10px rgba(0,0,0,0.5));
+    z-index: 0;
+  }
+
+  .leaf-card__art--flip {
+    transform: scaleX(-1);
+  }
+
+  @media (min-width: 640px) {
+    .leaf-card {
+      width: 155px;
+      height: 85px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .leaf-card {
+      width: 175px;
+      height: 95px;
+    }
+  }
+
+  .leaf-card:hover {
+    transform: scale(1.05) rotate(2deg);
+  }
+
+  .leaf-card.locked {
+    opacity: 0.92;
+    pointer-events: none;
+  }
+
+  .leaf-card.locked .leaf-card__art {
+    filter: grayscale(0.9) brightness(0.35) drop-shadow(0 8px 10px rgba(0,0,0,0.5));
+  }
+
+  .leaf-card.locked:hover {
+    transform: none;
+  }
+}
+
+@keyframes soft-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 6px 8px rgba(0,0,0,0.4)) brightness(1);
+  }
+  50% {
+    filter: drop-shadow(0 6px 12px rgba(5, 200, 100, 0.25)) brightness(1.05);
+  }
+}
+
+.animate-soft-pulse {
+  animation: soft-pulse 2s ease-in-out infinite;
+}
+
+@keyframes tree-glow {
+  0%, 100% {
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45), 0 0 25px rgba(150, 180, 120, 0.15);
+  }
+  50% {
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45), 0 0 40px rgba(150, 180, 120, 0.4);
+  }
+}
+
+.animate-tree-glow {
+  animation: tree-glow 2.5s ease-in-out infinite;
+}

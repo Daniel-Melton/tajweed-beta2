@@ -1,0 +1,49 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# env files — لازم تفضل مخفية دايمًا (فيها بيانات حساسة زي رابط قاعدة البيانات)
+.env
+.env*.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# prisma — بيتولد تلقائيًا وقت npm install / prisma generate، مش لازم يترفع
+/node_modules/.prisma
+
+# ide
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# ملفات صوت لو بتتحمل محليًا وكبيرة (اختياري — شيل السطر ده لو عايز ترفعها فعلاً)
+# public/audio/**/*.mp3

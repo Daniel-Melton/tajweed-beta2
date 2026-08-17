@@ -1,0 +1,108 @@
+"use client";
+
+import React from "react";
+import { skillsDetailsBank } from "@/data/mockData";
+import { useProgress } from "@/context/ProgressContext";
+
+export default function DashboardStats() {
+  const { roadmapData } = useProgress();
+
+  // 1. تحويل كائن المهارات الجديد إلى مصفوفة لحساب الإحصائيات
+  const allSkills = Object.values(skillsDetailsBank);
+  
+  // تأمين الأعداد كـ أرقام صريحة صالحة للطباعة (رقم وليس كائن)
+  const totalSkillsCount = Number(allSkills.length || 0);
+  
+  // 2. حساب عدد الأسئلة الإجمالية في المنصة
+  const totalQuestionsCount = Number(allSkills.reduce((acc, skill) => acc + (skill.quizPool?.length || 0), 0));
+
+  // 3. حساب الأحكام المتقنة ديناميكيًا من خلال فحص الحالات المخزنة في الـ Context بأمان
+  // إذا لم تكن المهارة مسجلة كـ mastered، نعتبرها قيد التعلم
+  const masteredCount = Number(
+    allSkills.filter((skill) => {
+      // رصد حالة المهارة من الـ Context بأمان للتأكد من أنها نص "mastered" وليست كائنًا
+      const skillStatus = (roadmapData as any)?.skillsStatus?.[skill.id] || skill.id;
+      return skillStatus === "mastered";
+    }).length || 0
+  );
+
+  const learningCount = Number(totalSkillsCount - masteredCount);
+
+  // 4. حساب النسبة المئوية للتقدم التجويدي بشكل آمن تماماً وبدون كسور
+  const safePercentage = totalSkillsCount > 0 ? Math.round((masteredCount / totalSkillsCount) * 100) : 0;
+
+  return (
+    <div className="w-full max-w-5xl mx-auto px-4 py-6 text-right" dir="rtl">
+      {/* شبكة الكروت الإحصائية الثلاثية الأبعاد */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        
+        {/* كارت رصيد النجوم الكلي */}
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-100/50 dark:from-slate-800 dark:to-amber-950/20 border border-amber-200/60 dark:border-amber-900/40 flex items-center gap-4 shadow-sm">
+          <div className="text-4xl">✨</div>
+          <div>
+            <p className="text-xs font-medium text-amber-700 dark:text-amber-400">رصيد النجوم الكلي</p>
+            <h4 className="text-2xl font-black text-slate-800 dark:text-white font-mono">
+              {Number((roadmapData as any)?.totalStars || 0)} نجمة
+            </h4>
+          </div>
+        </div>
+
+        {/* كارت الأيام المتتالية */}
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-red-50 to-pink-100/50 dark:from-slate-800 dark:to-red-950/20 border border-red-200/60 dark:border-red-900/40 flex items-center gap-4 shadow-sm">
+          <div className="text-4xl">🔥</div>
+          <div>
+            <p className="text-xs font-medium text-red-700 dark:text-red-400">حماس متتالي (Streak)</p>
+            <h4 className="text-2xl font-black text-slate-800 dark:text-white font-mono">
+              {Number((roadmapData as any)?.currentStreakDays || 0)} أيام
+            </h4>
+          </div>
+        </div>
+
+        {/* كارت الأحكام المتقنة */}
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-100/50 dark:from-slate-800 dark:to-emerald-950/20 border border-emerald-200/60 dark:border-emerald-900/40 flex items-center gap-4 shadow-sm">
+          <div className="text-4xl">✅</div>
+          <div>
+            <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">أحكام تم إتقانها</p>
+            <h4 className="text-2xl font-black text-slate-800 dark:text-white font-mono">
+              {masteredCount} <span className="text-xs text-slate-400 font-normal">من أصل {totalSkillsCount}</span>
+            </h4>
+          </div>
+        </div>
+
+        {/* كارت إجمالي بنك الأسئلة التطبيقية */}
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-100/50 dark:from-slate-800 dark:to-indigo-950/20 border border-blue-200/60 dark:border-blue-900/40 flex items-center gap-4 shadow-sm">
+          <div className="text-4xl">🎯</div>
+          <div>
+            <p className="text-xs font-medium text-blue-700 dark:text-blue-400">إجمالي التمارين التفاعلية</p>
+            <h4 className="text-2xl font-black text-slate-800 dark:text-white font-mono">
+              {totalQuestionsCount} تمرين وفكرة
+            </h4>
+          </div>
+        </div>
+      </div>
+
+      {/* لوحة التقدم العام البصرية الحلقية والشريطية */}
+      <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-sm">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="w-full sm:w-2xl">
+            <h5 className="text-base font-bold text-slate-700 dark:text-slate-200 mb-1">نسبة ختم علم التجويد الإجمالية</h5>
+            <p className="text-xs text-slate-400">أجيبِي عن التمارين واجمعي النجوم لفتح باقي البوابات المغلقة وتصلي لنسبة 100%.</p>
+            
+            {/* شريط الإنجاز المتكامل */}
+            <div className="mt-4 h-3.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden p-0.5 border border-slate-200/30 dark:border-slate-700/50">
+              <div 
+                className="h-full rounded-full bg-gradient-to-r from-teal-500 via-emerald-500 to-amber-400 transition-all duration-1000 ease-out shadow-inner"
+                style={{ width: `${safePercentage}%` }}
+              />
+            </div>
+          </div>
+
+          {/* البادج الدائري الجمالي للنسبة */}
+          <div className="flex-shrink-0 flex items-center justify-center w-20 h-20 rounded-full border-4 border-amber-400 bg-amber-50 dark:bg-amber-950/40 shadow-sm animate-pulse">
+            <span className="text-xl font-black text-amber-600 dark:text-amber-400 font-mono">{safePercentage}%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
